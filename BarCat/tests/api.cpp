@@ -3,7 +3,7 @@
 #include <QImage>
 int main(int argc,char**argv){
  QCoreApplication app(argc,argv);
- if(BarCat::version()!=QByteArray("1.0.0-rc3")||BarCat::formatVersion()!=3)return 1;
+ if(BarCat::version()!=QByteArray("1.0.0-rc4")||BarCat::formatVersion()!=3)return 1;
  if(!BarCat::encode(0,202).isNull()||!BarCat::encode(0,2401).isNull())return 2;
  if(BarCat::decode(QImage{})||BarCat::validate(QImage{}))return 3;
  for(quint32 id:{0u,1u,0xffffffffu}){

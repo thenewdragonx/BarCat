@@ -237,5 +237,5 @@ std::optional<quint32> BarCat::decode(const QImage &image) {
 }
 bool BarCat::validate(const QImage &image) { return decode(image).has_value(); }
 
-QByteArray BarCat::version() { return "1.0.0-rc3"; }
+QByteArray BarCat::version() { return "1.0.0-rc4"; }
 int BarCat::formatVersion() noexcept { return 3; }

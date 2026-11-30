@@ -7,3 +7,6 @@
 
 ## RC3
 Распакуйте архив в корень репозитория GitHub, включая `.github/workflows`. Конфигурации CI теперь находятся в корне комплекта, а не внутри BarCat. См. TEST_REPORT_1.0.0_RC3.md. Локальный полный тест: `barcat_optical 10000 optical.csv` (в Windows добавьте .exe). Для CMake используйте `cmake -S BarCat -B build -DBUILD_TESTING=ON`, затем сборку и ctest. Для интеграции `cmake -S QtServiceCenter -B service-build -DSC_BARCAT=ON`. Qt SDK 6.11 необходим.
+
+## RC4
+Обновлены официальные actions до v5 (Node 24). Сторонние actions сохранены до проверки их совместимости. Добавлены отдельные Qt ASan/UBSan и TSan задания, аудит SDK и SHA-256. Python используется только для CI, не библиотекой. RC3_BINARY_AUDIT.json относится к присланным бинарникам RC3, не к RC4. См. TEST_REPORT_1.0.0_RC4.md.

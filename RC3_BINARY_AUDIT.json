@@ -1,0 +1,64 @@
+{
+  "files": {
+    "BarCat1.dll": "405d1273552ad39516bc02e0f6d0bc1302b1e97f2209f168f0a7a045ceba87a5",
+    "libBarCat1.a": "3054a97c6fdeb711c8eeb4db3b8117308bcd61b26aee15075e0f316ffed2f2e4"
+  },
+  "binaries": {
+    "BarCat1.dll": {
+      "exports": [
+        "_ZN13BarCatPrinter11printDialogERK5QListIjERK18BarCatPrintOptionsP7QWidget",
+        "_ZN13BarCatPrinter5printER8QPrinterRK5QListIjERK18BarCatPrintOptions",
+        "_ZN13BarCatPrinter7previewERK5QListIjERK18BarCatPrintOptionsP7QWidget",
+        "_ZN13BarCatPrinter7savePdfERK5QListIjERK7QStringRK18BarCatPrintOptions",
+        "_ZN13BarCatPrinter7savePngEjRK7QStringi",
+        "_ZN13BarCatPrinter7saveSvgEjRK7QString",
+        "_ZN13BarCatScanner11qt_metacallEN11QMetaObject4CallEiPPv",
+        "_ZN13BarCatScanner11qt_metacastEPKc",
+        "_ZN13BarCatScanner11setIntervalEi",
+        "_ZN13BarCatScanner12processFrameERK11QVideoFrame",
+        "_ZN13BarCatScanner12setAutoFocusEv",
+        "_ZN13BarCatScanner13errorOccurredERK7QString",
+        "_ZN13BarCatScanner14barCatDetectedEj",
+        "_ZN13BarCatScanner14setRepeatDelayEi",
+        "_ZN13BarCatScanner16staticMetaObjectE",
+        "_ZN13BarCatScanner18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv",
+        "_ZN13BarCatScanner19setAdaptiveIntervalEb",
+        "_ZN13BarCatScanner4stopEv",
+        "_ZN13BarCatScanner5startERK13QCameraDevice",
+        "_ZN13BarCatScanner7camerasEv",
+        "_ZN13BarCatScanner8setTorchEb",
+        "_ZN13BarCatScannerC1EP7QObject",
+        "_ZN13BarCatScannerC2EP7QObject",
+        "_ZN13BarCatScannerD0Ev",
+        "_ZN13BarCatScannerD1Ev",
+        "_ZN13BarCatScannerD2Ev",
+        "_ZN6BarCat13formatVersionEv",
+        "_ZN6BarCat14decodeDetailedERK6QImagei",
+        "_ZN6BarCat6decodeERK6QImage",
+        "_ZN6BarCat6encodeEji",
+        "_ZN6BarCat7versionEv",
+        "_ZN6BarCat8validateERK6QImage",
+        "_ZN6BarCat9encodeSvgEj",
+        "_ZNK13BarCatScanner10metaObjectEv",
+        "_ZNK13BarCatScanner9videoSinkEv",
+        "_ZTI13BarCatScanner",
+        "_ZTV13BarCatScanner"
+      ],
+      "dependencies": [
+        "Qt6Core.dll",
+        "Qt6Gui.dll",
+        "Qt6Multimedia.dll",
+        "Qt6PrintSupport.dll",
+        "Qt6Svg.dll",
+        "Qt6Widgets.dll",
+        "libgcc_s_seh-1.dll",
+        "KERNEL32.dll",
+        "msvcrt.dll",
+        "libwinpthread-1.dll",
+        "libstdc++-6.dll"
+      ],
+      "missing_imports": [],
+      "extra_imports": []
+    }
+  }
+}
