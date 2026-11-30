@@ -1,1 +1,97 @@
-
+name: RC3 desktop validation
+on: [push, workflow_dispatch]
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, arch: linux_gcc_64, kit: gcc}
+          - {os: windows-2022, arch: win64_msvc2022_64, kit: msvc}
+          - {os: windows-2022, arch: win64_mingw, kit: mingw}
+          - {os: macos-15, arch: clang_64, kit: clang}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 180
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.11.0'
+          arch: ${{ matrix.arch }}
+          modules: qtmultimedia
+          cache: true
+          tools: ${{ matrix.kit == 'mingw' && 'tools_mingw1310' || '' }}
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: matrix.kit == 'msvc'
+      - name: Select MinGW compiler
+        if: matrix.kit == 'mingw'
+        shell: pwsh
+        run: |
+          $gcc = Get-ChildItem (Join-Path $env:QT_ROOT_DIR '../..') -Recurse -Filter g++.exe | Select-Object -First 1
+          if (!$gcc) { throw 'Matching MinGW compiler not found' }
+          $gcc.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          'CC=gcc' | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          'CXX=g++' | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Linux runtime dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev libxkbcommon-x11-0 libxcb-cursor0
+      - name: CMake build
+        id: compile
+        shell: bash
+        run: |
+          cmake -S BarCat -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+          cmake --build build --parallel 2
+      - name: Tests
+        run: ctest --test-dir build --output-on-failure --output-junit tests.xml
+      - name: Full optical benchmark
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            /usr/bin/time -v build/barcat_optical 10000 optical.csv 2> optical.log
+          elif [ "$RUNNER_OS" = macOS ]; then
+            /usr/bin/time -l build/barcat_optical 10000 optical.csv 2> optical.log
+          else
+            build/barcat_optical.exe 10000 optical.csv 2> optical.log
+          fi
+      - name: Install and verify SDK
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
+        shell: bash
+        run: |
+          cmake --install build --prefix sdk
+          export PATH="$PWD/sdk/bin:$PATH"
+          cmake -S BarCat/examples/consumer -B consumer-build -G Ninja -DCMAKE_PREFIX_PATH="$PWD/sdk"
+          cmake --build consumer-build
+          ctest --test-dir consumer-build --output-on-failure
+      - name: Integrated QtServiceCenter CMake build
+        id: service_config
+        if: ${{ !cancelled() }}
+        run: cmake -S QtServiceCenter -B service-build -G Ninja -DSC_BARCAT=ON -DBARCAT_BUILD_DEMO=OFF -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build service-build --parallel 2
+        if: ${{ !cancelled() && steps.service_config.outcome == 'success' }}
+      - name: qmake builds
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          root="$PWD"
+          mkdir -p qmake-build/lib qmake-service
+          cd qmake-build
+          qmake "$root/BarCat/BarCat.pro" CONFIG+=release CONFIG-=debug "BARCAT_OUTPUT_DIR=$root/qmake-build/lib"
+          case '${{ matrix.kit }}' in msvc) nmake;; mingw) mingw32-make -j2;; *) make -j2;; esac
+          cd "$root/qmake-service"
+          qmake "$root/QtServiceCenter/QtServiceCenter.pro" CONFIG+=release CONFIG-=debug CONFIG+=barcat "BARCAT_LIBDIR=$root/qmake-build/lib"
+          case '${{ matrix.kit }}' in msvc) nmake;; mingw) mingw32-make -j2;; *) make -j2;; esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports-${{ matrix.kit }}
+          path: |
+            build/tests.xml
+            optical.csv
+            optical.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdk-${{ matrix.kit }}
+          path: sdk/
