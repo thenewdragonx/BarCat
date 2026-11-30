@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0"><class>SettingsDialog</class><widget class="QDialog" name="SettingsDialog"><property name="windowTitle"><string>Settings</string></property><property name="minimumSize"><size><width>300</width><height>80</height></size></property><layout class="QVBoxLayout" name="layout"><item><widget class="QComboBox" name="languageCombo"><property name="accessibleName"><string>Language</string></property></widget></item></layout></widget><resources/><connections/></ui>

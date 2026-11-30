@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ui version="4.0">
+  <class>AboutDialog</class>
+  <widget class="QDialog" name="AboutDialog">
+    <property name="windowTitle">
+      <string>About</string>
+    </property>
+    <layout class="QVBoxLayout" name="layout">
+      <item>
+        <widget class="QLabel" name="label0">
+          <property name="text">
+            <string>QtServiceCenter 0.2.4</string>
+          </property>
+          <property name="wordWrap">
+            <bool>true</bool>
+          </property>
+        </widget>
+      </item>
+      <item>
+        <widget class="QLabel" name="label1">
+          <property name="text">
+            <string>Service center, warehouse and employee time tracking</string>
+          </property>
+          <property name="wordWrap">
+            <bool>true</bool>
+          </property>
+        </widget>
+      </item>
+      <item>
+        <widget class="QLabel" name="label2">
+          <property name="text">
+            <string>C++20 / Qt 6.11 / SQLite 3</string>
+          </property>
+          <property name="wordWrap">
+            <bool>true</bool>
+          </property>
+        </widget>
+      </item>
+      <item>
+        <widget class="QDialogButtonBox" name="buttons">
+          <property name="standardButtons">
+            <set>QDialogButtonBox::Close</set>
+          </property>
+        </widget>
+      </item>
+    </layout>
+  </widget>
+  <resources />
+  <connections />
+</ui>
