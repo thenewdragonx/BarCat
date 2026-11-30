@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 3.21)
-project(BarCatConsumer LANGUAGES CXX)
-find_package(BarCat 1.0.0 EXACT CONFIG REQUIRED)
-add_executable(consumer main.cpp)
-target_link_libraries(consumer PRIVATE BarCat::BarCat)
-enable_testing()
-add_test(NAME consumer COMMAND consumer)
