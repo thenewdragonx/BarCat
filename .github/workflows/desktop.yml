@@ -1,4 +1,4 @@
-name: RC3 desktop validation
+name: RC4 desktop validation
 on: [push, workflow_dispatch]
 jobs:
   desktop:
@@ -15,7 +15,7 @@ jobs:
     env:
       QT_QPA_PLATFORM: offscreen
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: jurplel/install-qt-action@v4
         with:
           version: '6.11.0'
@@ -65,6 +65,9 @@ jobs:
           cmake -S BarCat/examples/consumer -B consumer-build -G Ninja -DCMAKE_PREFIX_PATH="$PWD/sdk"
           cmake --build consumer-build
           ctest --test-dir consumer-build --output-on-failure
+      - name: Audit installed SDK
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
+        run: python tools/audit_sdk.py sdk --kit ${{ matrix.kit }} --output binary-audit.json
       - name: Integrated QtServiceCenter CMake build
         id: service_config
         if: ${{ !cancelled() }}
@@ -83,7 +86,7 @@ jobs:
           cd "$root/qmake-service"
           qmake "$root/QtServiceCenter/QtServiceCenter.pro" CONFIG+=release CONFIG-=debug CONFIG+=barcat "BARCAT_LIBDIR=$root/qmake-build/lib"
           case '${{ matrix.kit }}' in msvc) nmake;; mingw) mingw32-make -j2;; *) make -j2;; esac
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: reports-${{ matrix.kit }}
@@ -91,7 +94,8 @@ jobs:
             build/tests.xml
             optical.csv
             optical.log
-      - uses: actions/upload-artifact@v4
+            binary-audit.json
+      - uses: actions/upload-artifact@v5
         with:
           name: sdk-${{ matrix.kit }}
           path: sdk/

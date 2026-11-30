@@ -1,0 +1,35 @@
+name: Qt library sanitizers
+on: [push, workflow_dispatch]
+jobs:
+  qt-sanitizers:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        sanitizer: ['address,undefined', 'thread']
+    env:
+      QT_QPA_PLATFORM: offscreen
+      ASAN_OPTIONS: halt_on_error=1
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+      TSAN_OPTIONS: halt_on_error=1
+    steps:
+      - uses: actions/checkout@v5
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.11.0'
+          modules: qtmultimedia
+      - run: sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev libxkbcommon-x11-0 libxcb-cursor0
+      - name: Build instrumented library and tests
+        run: |
+          flags='-fsanitize=${{ matrix.sanitizer }} -fno-omit-frame-pointer -g'
+          cmake -S BarCat -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DBARCAT_BUILD_DEMO=OFF -DCMAKE_CXX_FLAGS="$flags" -DCMAKE_SHARED_LINKER_FLAGS="$flags" -DCMAKE_EXE_LINKER_FLAGS="$flags"
+          cmake --build build --parallel 2
+      - name: Run tests
+        run: ctest --test-dir build --output-on-failure --output-junit sanitizer.xml --timeout 900
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: sanitizer-${{ strategy.job-index }}
+          path: |
+            build/sanitizer.xml
+            build/Testing/Temporary/LastTest.log
