@@ -1,0 +1,8 @@
+@PACKAGE_INIT@
+include(CMakeFindDependencyMacro)
+find_dependency(Qt6 6.11 COMPONENTS Core Gui Multimedia Svg Widgets Concurrent)
+if("@PRINT_SOURCE@" STREQUAL "src/barcatprinter.cpp")
+  find_dependency(Qt6 6.11 COMPONENTS PrintSupport)
+endif()
+include("${CMAKE_CURRENT_LIST_DIR}/BarCatTargets.cmake")
+check_required_components(BarCat)
